@@ -21,7 +21,7 @@ const routes = [
     component: SearchCruises,
   },
   {
-    path: "/details",
+    path: "/details/:id",
     name: "details",
     component: CruiseDetails,
   },
