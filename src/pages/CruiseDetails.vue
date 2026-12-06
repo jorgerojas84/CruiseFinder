@@ -1,15 +1,21 @@
 <script setup>
-import { computed, ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
-import { cruises } from "../data/cruises";
 import { useSavedCruisesStore } from "../stores/savedCruises";
 const route = useRoute();
 const savedStore = useSavedCruisesStore();
 
-const cruise = computed(() => {
-  return cruises.find((cruise) => cruise.id === Number(route.params.id));
-});
+const cruise = ref(null);
 
+onMounted(async () => {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_BASE_URL}/cruises/${route.params.id}`,
+  );
+
+  if (response.ok) {
+    cruise.value = await response.json();
+  }
+});
 const showConfirmation = ref(false);
 function saveCruise() {
   savedStore.saveCruise(cruise.value);

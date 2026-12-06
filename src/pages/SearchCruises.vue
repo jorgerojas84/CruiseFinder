@@ -1,14 +1,24 @@
 <script setup>
-import { ref, computed } from "vue";
-import { cruises } from "../data/cruises";
-
+import { ref, computed, onMounted } from "vue";
+const cruises = ref([]);
+onMounted(async () => {
+  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/cruises`);
+  cruises.value = await response.json();
+});
 const searchQuery = ref("");
 const selectedDestination = ref("");
 const selectedDeparture = ref("");
 const selectedDuration = ref("");
 
+function resetFilters() {
+  searchQuery.value = "";
+  selectedDestination.value = "";
+  selectedDeparture.value = "";
+  selectedDuration.value = "";
+}
+
 const filteredCruises = computed(() => {
-  return cruises.filter((cruise) => {
+  return cruises.value.filter((cruise) => {
     const matchesSearch =
       cruise.name
         .toLowerCase()
@@ -84,6 +94,12 @@ const filteredCruises = computed(() => {
             <option :value="6">6 Nights</option>
             <option :value="7">7 Nights</option>
           </select>
+          <button
+            @click="resetFilters"
+            class="mt-4 rounded-lg bg-red-600 px-6 py-3 text-white block mx-auto hover:bg-red-700 cursor-pointer"
+          >
+            Reset Filters
+          </button>
           <div
             v-for="cruise in filteredCruises"
             :key="cruise.id"
