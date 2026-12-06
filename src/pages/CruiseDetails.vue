@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { cruises } from "../data/cruises";
 import { useSavedCruisesStore } from "../stores/savedCruises";
@@ -9,6 +9,12 @@ const savedStore = useSavedCruisesStore();
 const cruise = computed(() => {
   return cruises.find((cruise) => cruise.id === Number(route.params.id));
 });
+
+const showConfirmation = ref(false);
+function saveCruise() {
+  savedStore.saveCruise(cruise.value);
+  showConfirmation.value = true;
+}
 </script>
 
 <template>
@@ -26,7 +32,7 @@ const cruise = computed(() => {
         <p>Duration: {{ cruise.duration }} Nights</p>
         <p>Departure Port: {{ cruise.departureName }}</p>
         <button
-          @click="savedStore.saveCruise(cruise)"
+          @click="saveCruise"
           class="mt-4 rounded-lg bg-purple-600 px-6 py-3 text-white hover:bg-purple-500 cursor-pointer"
         >
           Save Cruise
@@ -39,7 +45,16 @@ const cruise = computed(() => {
         >
           Official Website
         </a>
+        <p v-if="showConfirmation" class="mt-4 text-green-400 font-bold">
+          Cruise successfully saved!
+        </p>
       </div>
+      <p
+        v-else
+        class="mt-6 text-4xl font-bold text-red-400 drop-shadow-[0_0_10px_red]"
+      >
+        Cruise is not found. Please go ahead and return to the search.
+      </p>
       <RouterLink
         to="/search"
         class="mt-4 block w-fit mx-auto rounded-lg bg-gray-600 px-6 py-3 text-white hover:bg-purple-500"

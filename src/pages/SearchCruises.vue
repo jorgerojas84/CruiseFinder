@@ -9,9 +9,13 @@ const selectedDuration = ref("");
 
 const filteredCruises = computed(() => {
   return cruises.filter((cruise) => {
-    const matchesSearch = cruise.name
-      .toLowerCase()
-      .includes(searchQuery.value.trim().toLowerCase());
+    const matchesSearch =
+      cruise.name
+        .toLowerCase()
+        .includes(searchQuery.value.trim().toLowerCase()) ||
+      cruise.destination
+        .toLowerCase()
+        .includes(searchQuery.value.trim().toLowerCase());
 
     const matchesDestination =
       !selectedDestination.value ||
